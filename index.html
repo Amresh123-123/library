@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            max-width: 800px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Library Management System</h1>
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addBookModal">Add New Book</button>
+        <input type="search" id="searchBar" placeholder="Search books by title or author" class="form-control">
+        <table id="bookTable" class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div class="modal fade" id="addBookModal" tabindex="-1" role="dialog" aria-labelledby="addBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addBookModalLabel">Add New Book</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="addBookForm">
+                        <div class="form-group">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="author">Author:</label>
+                            <input type="text" id="author" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" form="addBookForm" class="btn btn-primary">Add Book</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div class="modal fade" id="editBookModal" tabindex="-1" role="dialog" aria-labelledby="editBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editBookModalLabel">Edit Book</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="editBookForm">
+                        <div class="form-group">
+                            <label for="editTitle">Title:</label>
+                            <input type="text" id="editTitle" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editAuthor">Author:</label>
+                            <input type="text" id="editAuthor" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" form="editBookForm" class="btn btn-primary">Edit Book</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Book Modal -->
+    <div class="modal fade" id="deleteBookModal" tabindex="-1" role="dialog" aria-labelledby="deleteBookModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteBookModalLabel">Delete Book</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this book?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" id="deleteBookBtn">Delete Book</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script>
+        let books = [
+            { title: 'Book 1', author: 'Author 1' },
+            { title: 'Book 2', author: 'Author 2' },
+            { title: 'Book 3', author: 'Author 3' }
+        ];
+
+        function displayBooks() {
+            let tableBody = '';
+            books.forEach(book => {
+                tableBody += `
+                    <tr>
+                        <td>${book.title}</td>
+                        <td>${book.author}</td>
+                        <td>
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editBookModal" onclick="fillEditModal('${book.title}', '${book.author}')">Edit</button>
+                            <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteBookModal" onclick="fillDeleteModal('${book.title}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            $('#tableBody').html(tableBody);
+        }
+
+        function fillEditModal(title, author) {
+            $('#editTitle').val(title);
+            $('#editAuthor').val(author);
+        }
+
+        function fillDeleteModal(title) {
+            $('#deleteBookModalLabel').text(`Delete ${title}?`);
+        }
+
+        $('#addBookForm').submit(function(event) {
+            event.preventDefault();
+            let title = $('#title').val();
+            let author = $('#author').val();
+            books.push({ title, author });
+            displayBooks();
+            $('#addBookModal').modal('hide');
+            $('#title').val('');
+            $('#author').val('');
+        });
+
+        $('#editBookForm').submit(function(event) {
+            event.preventDefault();
+            let title = $('#editTitle').val();
+            let author = $('#editAuthor').val();
+            for (let i = 0; i < books.length; i++) {
+                if (books[i].title === title) {
+                    books[i].author = author;
+                    break;
+                }
+            }
+            displayBooks();
+            $('#editBookModal').modal('hide');
+        });
+
+        $('#deleteBookBtn').click(function() {
+            let title = $('#deleteBookModalLabel').text().split(' ')[1].slice(0, -1);
+            for (let i = 0; i < books.length; i++) {
+                if (books[i].title === title) {
+                    books.splice(i, 1);
+                    break;
+                }
+            }
+            displayBooks();
+            $('#deleteBookModal').modal('hide');
+        });
+
+        $('#searchBar').on('input', function() {
+            let searchQuery = $(this).val().toLowerCase();
+            let filteredBooks = books.filter(book => book.title.toLowerCase().includes(searchQuery) || book.author.toLowerCase().includes(searchQuery));
+            let tableBody = '';
+            filteredBooks.forEach(book => {
+                tableBody += `
+                    <tr>
+                        <td>${book.title}</td>
+                        <td>${book.author}</td>
+                        <td>
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editBookModal" onclick="fillEditModal('${book.title}', '${book.author}')">Edit</button>
+                            <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#deleteBookModal" onclick="fillDeleteModal('${book.title}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            $('#tableBody').html(tableBody);
+        });
+
+        displayBooks();
+    </script>
+</body>
+</html>
